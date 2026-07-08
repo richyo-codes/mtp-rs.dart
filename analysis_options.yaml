@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - cargokit/**
+    - rust_builder/cargokit/build_tool/**
+    - rust_builder/cargokit/**/.dart_tool/**
+    - rust_builder/cargokit/**/pubspec.lock
+    - rust_builder/example/**
+
+# Additional information about this file can be found at
+# https://dart.dev/guides/language/analysis-options
