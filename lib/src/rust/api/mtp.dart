@@ -6,205 +6,439 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-
-            // These functions are ignored because they are not marked as `pub`: `clone_device`, `device_from_registry`, `insert`, `map_capabilities`, `map_datetime`, `map_device_info`, `map_object_info`, `map_speed`, `map_storage_info`, `map_summary`, `new`, `registry`, `remove_device`, `speed_label`
+// These functions are ignored because they are not marked as `pub`: `clone_device`, `device_from_registry`, `insert`, `map_capabilities`, `map_datetime`, `map_device_info`, `map_object_info`, `map_speed`, `map_storage_info`, `map_summary`, `new`, `registry`, `remove_device`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `DeviceRegistry`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
+List<DeviceSummary> listDevices() =>
+    RustLib.instance.api.crateApiMtpListDevices();
 
-            List<DeviceSummary>  listDevices() => RustLib.instance.api.crateApiMtpListDevices();
+BigInt openFirstDevice() => RustLib.instance.api.crateApiMtpOpenFirstDevice();
 
-BigInt  openFirstDevice() => RustLib.instance.api.crateApiMtpOpenFirstDevice();
+BigInt openDeviceByLocation({required BigInt locationId}) => RustLib
+    .instance
+    .api
+    .crateApiMtpOpenDeviceByLocation(locationId: locationId);
 
-BigInt  openDeviceByLocation({required BigInt locationId }) => RustLib.instance.api.crateApiMtpOpenDeviceByLocation(locationId: locationId);
+BigInt openDeviceBySerial({required String serialNumber}) => RustLib
+    .instance
+    .api
+    .crateApiMtpOpenDeviceBySerial(serialNumber: serialNumber);
 
-BigInt  openDeviceBySerial({required String serialNumber }) => RustLib.instance.api.crateApiMtpOpenDeviceBySerial(serialNumber: serialNumber);
+void closeDevice({required BigInt handle}) =>
+    RustLib.instance.api.crateApiMtpCloseDevice(handle: handle);
 
-void  closeDevice({required BigInt handle }) => RustLib.instance.api.crateApiMtpCloseDevice(handle: handle);
+DeviceInfoDto deviceInfo({required BigInt handle}) =>
+    RustLib.instance.api.crateApiMtpDeviceInfo(handle: handle);
 
-DeviceInfoDto  deviceInfo({required BigInt handle }) => RustLib.instance.api.crateApiMtpDeviceInfo(handle: handle);
+CapabilitiesDto capabilities({required BigInt handle}) =>
+    RustLib.instance.api.crateApiMtpCapabilities(handle: handle);
 
-CapabilitiesDto  capabilities({required BigInt handle }) => RustLib.instance.api.crateApiMtpCapabilities(handle: handle);
+List<StorageInfoDto> listStorages({required BigInt handle}) =>
+    RustLib.instance.api.crateApiMtpListStorages(handle: handle);
 
-List<StorageInfoDto>  listStorages({required BigInt handle }) => RustLib.instance.api.crateApiMtpListStorages(handle: handle);
+List<ObjectInfoDto> listObjects({
+  required BigInt handle,
+  required BigInt storageId,
+  BigInt? parentHandle,
+}) => RustLib.instance.api.crateApiMtpListObjects(
+  handle: handle,
+  storageId: storageId,
+  parentHandle: parentHandle,
+);
 
-List<ObjectInfoDto>  listObjects({required BigInt handle , required BigInt storageId , BigInt? parentHandle }) => RustLib.instance.api.crateApiMtpListObjects(handle: handle, storageId: storageId, parentHandle: parentHandle);
+ObjectInfoDto objectInfo({
+  required BigInt handle,
+  required BigInt storageId,
+  required BigInt objectHandle,
+}) => RustLib.instance.api.crateApiMtpObjectInfo(
+  handle: handle,
+  storageId: storageId,
+  objectHandle: objectHandle,
+);
 
-            class CapabilitiesDto  {
-                final bool canUpload;
-final bool canDelete;
-final bool canRename;
-final bool canMove;
-final bool canCopy;
-final bool canCreateFolder;
-final bool supportsPartialDownload;
-final bool supportsThumbnails;
-final bool supportsEvents;
+Uint8List downloadObject({
+  required BigInt handle,
+  required BigInt storageId,
+  required BigInt objectHandle,
+}) => RustLib.instance.api.crateApiMtpDownloadObject(
+  handle: handle,
+  storageId: storageId,
+  objectHandle: objectHandle,
+);
 
-                const CapabilitiesDto({required this.canUpload ,required this.canDelete ,required this.canRename ,required this.canMove ,required this.canCopy ,required this.canCreateFolder ,required this.supportsPartialDownload ,required this.supportsThumbnails ,required this.supportsEvents ,});
+Uint8List readObjectRange({
+  required BigInt handle,
+  required BigInt storageId,
+  required BigInt objectHandle,
+  required BigInt offset,
+  required int length,
+}) => RustLib.instance.api.crateApiMtpReadObjectRange(
+  handle: handle,
+  storageId: storageId,
+  objectHandle: objectHandle,
+  offset: offset,
+  length: length,
+);
 
-                
-                
+Uint8List downloadThumbnail({
+  required BigInt handle,
+  required BigInt storageId,
+  required BigInt objectHandle,
+}) => RustLib.instance.api.crateApiMtpDownloadThumbnail(
+  handle: handle,
+  storageId: storageId,
+  objectHandle: objectHandle,
+);
 
-                
-        @override
-        int get hashCode => canUpload.hashCode^canDelete.hashCode^canRename.hashCode^canMove.hashCode^canCopy.hashCode^canCreateFolder.hashCode^supportsPartialDownload.hashCode^supportsThumbnails.hashCode^supportsEvents.hashCode;
-        
+BigInt uploadObject({
+  required BigInt handle,
+  required BigInt storageId,
+  BigInt? parentHandle,
+  required String filename,
+  required List<int> data,
+  int? formatCode,
+}) => RustLib.instance.api.crateApiMtpUploadObject(
+  handle: handle,
+  storageId: storageId,
+  parentHandle: parentHandle,
+  filename: filename,
+  data: data,
+  formatCode: formatCode,
+);
 
-                
-        @override
-        bool operator ==(Object other) =>
-            identical(this, other) ||
-            other is CapabilitiesDto &&
-                runtimeType == other.runtimeType
-                && canUpload == other.canUpload&& canDelete == other.canDelete&& canRename == other.canRename&& canMove == other.canMove&& canCopy == other.canCopy&& canCreateFolder == other.canCreateFolder&& supportsPartialDownload == other.supportsPartialDownload&& supportsThumbnails == other.supportsThumbnails&& supportsEvents == other.supportsEvents;
-        
-            }
+BigInt createFolder({
+  required BigInt handle,
+  required BigInt storageId,
+  BigInt? parentHandle,
+  required String name,
+}) => RustLib.instance.api.crateApiMtpCreateFolder(
+  handle: handle,
+  storageId: storageId,
+  parentHandle: parentHandle,
+  name: name,
+);
 
-class DateTimeDto  {
-                final int year;
-final int month;
-final int day;
-final int hour;
-final int minute;
-final int second;
+void deleteObject({
+  required BigInt handle,
+  required BigInt storageId,
+  required BigInt objectHandle,
+}) => RustLib.instance.api.crateApiMtpDeleteObject(
+  handle: handle,
+  storageId: storageId,
+  objectHandle: objectHandle,
+);
 
-                const DateTimeDto({required this.year ,required this.month ,required this.day ,required this.hour ,required this.minute ,required this.second ,});
+void renameObject({
+  required BigInt handle,
+  required BigInt storageId,
+  required BigInt objectHandle,
+  required String newName,
+}) => RustLib.instance.api.crateApiMtpRenameObject(
+  handle: handle,
+  storageId: storageId,
+  objectHandle: objectHandle,
+  newName: newName,
+);
 
-                
-                
+void moveObject({
+  required BigInt handle,
+  required BigInt storageId,
+  required BigInt objectHandle,
+  required BigInt newParentHandle,
+  BigInt? newStorageId,
+}) => RustLib.instance.api.crateApiMtpMoveObject(
+  handle: handle,
+  storageId: storageId,
+  objectHandle: objectHandle,
+  newParentHandle: newParentHandle,
+  newStorageId: newStorageId,
+);
 
-                
-        @override
-        int get hashCode => year.hashCode^month.hashCode^day.hashCode^hour.hashCode^minute.hashCode^second.hashCode;
-        
+BigInt copyObject({
+  required BigInt handle,
+  required BigInt storageId,
+  required BigInt objectHandle,
+  required BigInt newParentHandle,
+  BigInt? newStorageId,
+}) => RustLib.instance.api.crateApiMtpCopyObject(
+  handle: handle,
+  storageId: storageId,
+  objectHandle: objectHandle,
+  newParentHandle: newParentHandle,
+  newStorageId: newStorageId,
+);
 
-                
-        @override
-        bool operator ==(Object other) =>
-            identical(this, other) ||
-            other is DateTimeDto &&
-                runtimeType == other.runtimeType
-                && year == other.year&& month == other.month&& day == other.day&& hour == other.hour&& minute == other.minute&& second == other.second;
-        
-            }
+class CapabilitiesDto {
+  final bool canUpload;
+  final bool canDelete;
+  final bool canRename;
+  final bool canMove;
+  final bool canCopy;
+  final bool canCreateFolder;
+  final bool supportsPartialDownload;
+  final bool supportsThumbnails;
+  final bool supportsEvents;
 
-class DeviceInfoDto  {
-                final String manufacturer;
-final String model;
-final String serialNumber;
-final String deviceVersion;
+  const CapabilitiesDto({
+    required this.canUpload,
+    required this.canDelete,
+    required this.canRename,
+    required this.canMove,
+    required this.canCopy,
+    required this.canCreateFolder,
+    required this.supportsPartialDownload,
+    required this.supportsThumbnails,
+    required this.supportsEvents,
+  });
 
-                const DeviceInfoDto({required this.manufacturer ,required this.model ,required this.serialNumber ,required this.deviceVersion ,});
+  @override
+  int get hashCode =>
+      canUpload.hashCode ^
+      canDelete.hashCode ^
+      canRename.hashCode ^
+      canMove.hashCode ^
+      canCopy.hashCode ^
+      canCreateFolder.hashCode ^
+      supportsPartialDownload.hashCode ^
+      supportsThumbnails.hashCode ^
+      supportsEvents.hashCode;
 
-                
-                
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CapabilitiesDto &&
+          runtimeType == other.runtimeType &&
+          canUpload == other.canUpload &&
+          canDelete == other.canDelete &&
+          canRename == other.canRename &&
+          canMove == other.canMove &&
+          canCopy == other.canCopy &&
+          canCreateFolder == other.canCreateFolder &&
+          supportsPartialDownload == other.supportsPartialDownload &&
+          supportsThumbnails == other.supportsThumbnails &&
+          supportsEvents == other.supportsEvents;
+}
 
-                
-        @override
-        int get hashCode => manufacturer.hashCode^model.hashCode^serialNumber.hashCode^deviceVersion.hashCode;
-        
+class DateTimeDto {
+  final int year;
+  final int month;
+  final int day;
+  final int hour;
+  final int minute;
+  final int second;
 
-                
-        @override
-        bool operator ==(Object other) =>
-            identical(this, other) ||
-            other is DeviceInfoDto &&
-                runtimeType == other.runtimeType
-                && manufacturer == other.manufacturer&& model == other.model&& serialNumber == other.serialNumber&& deviceVersion == other.deviceVersion;
-        
-            }
+  const DateTimeDto({
+    required this.year,
+    required this.month,
+    required this.day,
+    required this.hour,
+    required this.minute,
+    required this.second,
+  });
 
-class DeviceSummary  {
-                final int vendorId;
-final int productId;
-final String? manufacturer;
-final String? product;
-final String? serialNumber;
-final BigInt locationId;
-final int? speedMbps;
-final String matchReason;
+  @override
+  int get hashCode =>
+      year.hashCode ^
+      month.hashCode ^
+      day.hashCode ^
+      hour.hashCode ^
+      minute.hashCode ^
+      second.hashCode;
 
-                const DeviceSummary({required this.vendorId ,required this.productId ,this.manufacturer ,this.product ,this.serialNumber ,required this.locationId ,this.speedMbps ,required this.matchReason ,});
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DateTimeDto &&
+          runtimeType == other.runtimeType &&
+          year == other.year &&
+          month == other.month &&
+          day == other.day &&
+          hour == other.hour &&
+          minute == other.minute &&
+          second == other.second;
+}
 
-                
-                
+class DeviceInfoDto {
+  final String manufacturer;
+  final String model;
+  final String serialNumber;
+  final String deviceVersion;
 
-                
-        @override
-        int get hashCode => vendorId.hashCode^productId.hashCode^manufacturer.hashCode^product.hashCode^serialNumber.hashCode^locationId.hashCode^speedMbps.hashCode^matchReason.hashCode;
-        
+  const DeviceInfoDto({
+    required this.manufacturer,
+    required this.model,
+    required this.serialNumber,
+    required this.deviceVersion,
+  });
 
-                
-        @override
-        bool operator ==(Object other) =>
-            identical(this, other) ||
-            other is DeviceSummary &&
-                runtimeType == other.runtimeType
-                && vendorId == other.vendorId&& productId == other.productId&& manufacturer == other.manufacturer&& product == other.product&& serialNumber == other.serialNumber&& locationId == other.locationId&& speedMbps == other.speedMbps&& matchReason == other.matchReason;
-        
-            }
+  @override
+  int get hashCode =>
+      manufacturer.hashCode ^
+      model.hashCode ^
+      serialNumber.hashCode ^
+      deviceVersion.hashCode;
 
-class ObjectInfoDto  {
-                final BigInt handle;
-final BigInt storageId;
-final BigInt parent;
-final String filename;
-final BigInt size;
-final int formatCode;
-final DateTimeDto? created;
-final DateTimeDto? modified;
-final int imageWidth;
-final int imageHeight;
-final bool isFolder;
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeviceInfoDto &&
+          runtimeType == other.runtimeType &&
+          manufacturer == other.manufacturer &&
+          model == other.model &&
+          serialNumber == other.serialNumber &&
+          deviceVersion == other.deviceVersion;
+}
 
-                const ObjectInfoDto({required this.handle ,required this.storageId ,required this.parent ,required this.filename ,required this.size ,required this.formatCode ,this.created ,this.modified ,required this.imageWidth ,required this.imageHeight ,required this.isFolder ,});
+class DeviceSummary {
+  final int vendorId;
+  final int productId;
+  final String? manufacturer;
+  final String? product;
+  final String? serialNumber;
+  final BigInt locationId;
+  final int? speedMbps;
+  final String matchReason;
 
-                
-                
+  const DeviceSummary({
+    required this.vendorId,
+    required this.productId,
+    this.manufacturer,
+    this.product,
+    this.serialNumber,
+    required this.locationId,
+    this.speedMbps,
+    required this.matchReason,
+  });
 
-                
-        @override
-        int get hashCode => handle.hashCode^storageId.hashCode^parent.hashCode^filename.hashCode^size.hashCode^formatCode.hashCode^created.hashCode^modified.hashCode^imageWidth.hashCode^imageHeight.hashCode^isFolder.hashCode;
-        
+  @override
+  int get hashCode =>
+      vendorId.hashCode ^
+      productId.hashCode ^
+      manufacturer.hashCode ^
+      product.hashCode ^
+      serialNumber.hashCode ^
+      locationId.hashCode ^
+      speedMbps.hashCode ^
+      matchReason.hashCode;
 
-                
-        @override
-        bool operator ==(Object other) =>
-            identical(this, other) ||
-            other is ObjectInfoDto &&
-                runtimeType == other.runtimeType
-                && handle == other.handle&& storageId == other.storageId&& parent == other.parent&& filename == other.filename&& size == other.size&& formatCode == other.formatCode&& created == other.created&& modified == other.modified&& imageWidth == other.imageWidth&& imageHeight == other.imageHeight&& isFolder == other.isFolder;
-        
-            }
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DeviceSummary &&
+          runtimeType == other.runtimeType &&
+          vendorId == other.vendorId &&
+          productId == other.productId &&
+          manufacturer == other.manufacturer &&
+          product == other.product &&
+          serialNumber == other.serialNumber &&
+          locationId == other.locationId &&
+          speedMbps == other.speedMbps &&
+          matchReason == other.matchReason;
+}
 
-class StorageInfoDto  {
-                final BigInt id;
-final String description;
-final String volumeIdentifier;
-final BigInt totalCapacity;
-final BigInt freeSpace;
-final bool isWritable;
-final String storageType;
-final String filesystemType;
+class ObjectInfoDto {
+  final BigInt handle;
+  final BigInt storageId;
+  final BigInt parent;
+  final String filename;
+  final BigInt size;
+  final int formatCode;
+  final DateTimeDto? created;
+  final DateTimeDto? modified;
+  final int imageWidth;
+  final int imageHeight;
+  final bool isFolder;
 
-                const StorageInfoDto({required this.id ,required this.description ,required this.volumeIdentifier ,required this.totalCapacity ,required this.freeSpace ,required this.isWritable ,required this.storageType ,required this.filesystemType ,});
+  const ObjectInfoDto({
+    required this.handle,
+    required this.storageId,
+    required this.parent,
+    required this.filename,
+    required this.size,
+    required this.formatCode,
+    this.created,
+    this.modified,
+    required this.imageWidth,
+    required this.imageHeight,
+    required this.isFolder,
+  });
 
-                
-                
+  @override
+  int get hashCode =>
+      handle.hashCode ^
+      storageId.hashCode ^
+      parent.hashCode ^
+      filename.hashCode ^
+      size.hashCode ^
+      formatCode.hashCode ^
+      created.hashCode ^
+      modified.hashCode ^
+      imageWidth.hashCode ^
+      imageHeight.hashCode ^
+      isFolder.hashCode;
 
-                
-        @override
-        int get hashCode => id.hashCode^description.hashCode^volumeIdentifier.hashCode^totalCapacity.hashCode^freeSpace.hashCode^isWritable.hashCode^storageType.hashCode^filesystemType.hashCode;
-        
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ObjectInfoDto &&
+          runtimeType == other.runtimeType &&
+          handle == other.handle &&
+          storageId == other.storageId &&
+          parent == other.parent &&
+          filename == other.filename &&
+          size == other.size &&
+          formatCode == other.formatCode &&
+          created == other.created &&
+          modified == other.modified &&
+          imageWidth == other.imageWidth &&
+          imageHeight == other.imageHeight &&
+          isFolder == other.isFolder;
+}
 
-                
-        @override
-        bool operator ==(Object other) =>
-            identical(this, other) ||
-            other is StorageInfoDto &&
-                runtimeType == other.runtimeType
-                && id == other.id&& description == other.description&& volumeIdentifier == other.volumeIdentifier&& totalCapacity == other.totalCapacity&& freeSpace == other.freeSpace&& isWritable == other.isWritable&& storageType == other.storageType&& filesystemType == other.filesystemType;
-        
-            }
-            
+class StorageInfoDto {
+  final BigInt id;
+  final String description;
+  final String volumeIdentifier;
+  final BigInt totalCapacity;
+  final BigInt freeSpace;
+  final bool isWritable;
+  final String storageType;
+  final String filesystemType;
+
+  const StorageInfoDto({
+    required this.id,
+    required this.description,
+    required this.volumeIdentifier,
+    required this.totalCapacity,
+    required this.freeSpace,
+    required this.isWritable,
+    required this.storageType,
+    required this.filesystemType,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      description.hashCode ^
+      volumeIdentifier.hashCode ^
+      totalCapacity.hashCode ^
+      freeSpace.hashCode ^
+      isWritable.hashCode ^
+      storageType.hashCode ^
+      filesystemType.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StorageInfoDto &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          description == other.description &&
+          volumeIdentifier == other.volumeIdentifier &&
+          totalCapacity == other.totalCapacity &&
+          freeSpace == other.freeSpace &&
+          isWritable == other.isWritable &&
+          storageType == other.storageType &&
+          filesystemType == other.filesystemType;
+}

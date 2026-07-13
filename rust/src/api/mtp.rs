@@ -2,7 +2,11 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
-use mtp_rs::{Capabilities, DateTime, DeviceInfo, MtpDevice, ObjectHandle, StorageId, StorageInfo};
+use bytes::Bytes;
+use mtp_rs::{
+    Capabilities, DateTime, DeviceInfo, MtpDevice, NewObjectInfo, ObjectFormat, ObjectHandle,
+    StorageId, StorageInfo,
+};
 
 #[flutter_rust_bridge::frb(init)]
 pub fn init_app() {
@@ -223,7 +227,8 @@ pub fn list_devices() -> Result<Vec<DeviceSummary>, String> {
 
 #[flutter_rust_bridge::frb(sync)]
 pub fn open_first_device() -> Result<u64, String> {
-    let device = futures::executor::block_on(MtpDevice::open_first()).map_err(|err| err.to_string())?;
+    let device =
+        futures::executor::block_on(MtpDevice::open_first()).map_err(|err| err.to_string())?;
     let mut guard = registry()
         .lock()
         .map_err(|_| "device registry is poisoned".to_string())?;
@@ -232,8 +237,8 @@ pub fn open_first_device() -> Result<u64, String> {
 
 #[flutter_rust_bridge::frb(sync)]
 pub fn open_device_by_location(location_id: u64) -> Result<u64, String> {
-    let device =
-        futures::executor::block_on(MtpDevice::open_by_location(location_id)).map_err(|err| err.to_string())?;
+    let device = futures::executor::block_on(MtpDevice::open_by_location(location_id))
+        .map_err(|err| err.to_string())?;
     let mut guard = registry()
         .lock()
         .map_err(|_| "device registry is poisoned".to_string())?;
@@ -290,8 +295,167 @@ pub fn list_objects(
     parent_handle: Option<u64>,
 ) -> Result<Vec<ObjectInfoDto>, String> {
     let device = device_from_registry(handle)?;
-    let storage = futures::executor::block_on(device.storage(StorageId(storage_id))).map_err(|err| err.to_string())?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
     let parent = parent_handle.map(ObjectHandle);
-    let objects = futures::executor::block_on(storage.list_objects(parent)).map_err(|err| err.to_string())?;
-    Ok(objects.into_iter().map(|obj| map_object_info(&obj)).collect())
+    let objects =
+        futures::executor::block_on(storage.list_objects(parent)).map_err(|err| err.to_string())?;
+    Ok(objects
+        .into_iter()
+        .map(|obj| map_object_info(&obj))
+        .collect())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn object_info(
+    handle: u64,
+    storage_id: u64,
+    object_handle: u64,
+) -> Result<ObjectInfoDto, String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    let info = futures::executor::block_on(storage.get_object_info(ObjectHandle(object_handle)))
+        .map_err(|err| err.to_string())?;
+    Ok(map_object_info(&info))
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn download_object(
+    handle: u64,
+    storage_id: u64,
+    object_handle: u64,
+) -> Result<Vec<u8>, String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    futures::executor::block_on(storage.download_to_vec(ObjectHandle(object_handle)))
+        .map_err(|err| err.to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn read_object_range(
+    handle: u64,
+    storage_id: u64,
+    object_handle: u64,
+    offset: u64,
+    length: u32,
+) -> Result<Vec<u8>, String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    futures::executor::block_on(storage.read_range(ObjectHandle(object_handle), offset, length))
+        .map_err(|err| err.to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn download_thumbnail(
+    handle: u64,
+    storage_id: u64,
+    object_handle: u64,
+) -> Result<Vec<u8>, String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    futures::executor::block_on(storage.thumbnail(ObjectHandle(object_handle)))
+        .map_err(|err| err.to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn upload_object(
+    handle: u64,
+    storage_id: u64,
+    parent_handle: Option<u64>,
+    filename: String,
+    data: Vec<u8>,
+    format_code: Option<u16>,
+) -> Result<u64, String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    let info = match format_code {
+        Some(code) => NewObjectInfo::with_format(&filename, data.len() as u64, ObjectFormat(code)),
+        None => NewObjectInfo::file(&filename, data.len() as u64),
+    };
+    let stream = futures::stream::iter([Ok::<Bytes, std::io::Error>(Bytes::from(data))]);
+    futures::executor::block_on(storage.upload(parent_handle.map(ObjectHandle), info, stream))
+        .map(|object_handle| object_handle.0)
+        .map_err(|err| err.to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn create_folder(
+    handle: u64,
+    storage_id: u64,
+    parent_handle: Option<u64>,
+    name: String,
+) -> Result<u64, String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    futures::executor::block_on(storage.create_folder(parent_handle.map(ObjectHandle), &name))
+        .map(|object_handle| object_handle.0)
+        .map_err(|err| err.to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn delete_object(handle: u64, storage_id: u64, object_handle: u64) -> Result<(), String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    futures::executor::block_on(storage.delete(ObjectHandle(object_handle)))
+        .map_err(|err| err.to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn rename_object(
+    handle: u64,
+    storage_id: u64,
+    object_handle: u64,
+    new_name: String,
+) -> Result<(), String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    futures::executor::block_on(storage.rename(ObjectHandle(object_handle), &new_name))
+        .map_err(|err| err.to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn move_object(
+    handle: u64,
+    storage_id: u64,
+    object_handle: u64,
+    new_parent_handle: u64,
+    new_storage_id: Option<u64>,
+) -> Result<(), String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    futures::executor::block_on(storage.move_object(
+        ObjectHandle(object_handle),
+        ObjectHandle(new_parent_handle),
+        new_storage_id.map(StorageId),
+    ))
+    .map_err(|err| err.to_string())
+}
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn copy_object(
+    handle: u64,
+    storage_id: u64,
+    object_handle: u64,
+    new_parent_handle: u64,
+    new_storage_id: Option<u64>,
+) -> Result<u64, String> {
+    let device = device_from_registry(handle)?;
+    let storage = futures::executor::block_on(device.storage(StorageId(storage_id)))
+        .map_err(|err| err.to_string())?;
+    futures::executor::block_on(storage.copy_object(
+        ObjectHandle(object_handle),
+        ObjectHandle(new_parent_handle),
+        new_storage_id.map(StorageId),
+    ))
+    .map(|object_handle| object_handle.0)
+    .map_err(|err| err.to_string())
 }

@@ -17,6 +17,10 @@ GVfs.
 - `capabilities()`
 - `listStorages()`
 - `listObjects()`
+- `objectInfo()`
+- `downloadObject()`, `readObjectRange()`, `downloadThumbnail()`
+- `uploadObject()` and `createFolder()`
+- `deleteObject()`, `renameObject()`, `moveObject()`, `copyObject()`
 
 ## Usage
 
@@ -29,6 +33,11 @@ Future<void> main() async {
   print(devices);
 }
 ```
+
+Object handles and storage IDs are opaque `BigInt` values returned by the bridge.
+Pass `null` as `parentHandle` to operate at a storage root. Downloads and uploads
+currently use in-memory byte buffers (`Uint8List`/`List<int>`), so applications
+should use ranged reads for large files.
 
 The example app under [`example/`](example/) shows a minimal device browser.
 
