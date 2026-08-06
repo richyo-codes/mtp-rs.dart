@@ -539,6 +539,7 @@ dependencies = [
 [[package]]
 name = "mtp-rs"
 version = "0.23.0"
+source = "git+https://github.com/vdavid/mtp-rs?rev=b997daf09b6f4cb73385508cef114ff151306765#b997daf09b6f4cb73385508cef114ff151306765"
 dependencies = [
  "async-trait",
  "bytes",
