@@ -39,7 +39,13 @@ Pass `null` as `parentHandle` to operate at a storage root. Downloads and upload
 currently use in-memory byte buffers (`Uint8List`/`List<int>`), so applications
 should use ranged reads for large files.
 
-The example app under [`example/`](example/) shows a minimal device browser.
+The example app under [`example/`](example/) provides a functional MTP transfer browser.
+
+## Attribution
+
+This package exposes the Rust MTP implementation provided by
+[`mtp-rs`](https://github.com/vdavid/mtp-rs), created by David Veszelovszki.
+`dart_mtp_rs` supplies the Flutter/Dart bindings and native build integration.
 
 ## Notes
 
