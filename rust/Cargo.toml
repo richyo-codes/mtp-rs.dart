@@ -8,7 +8,7 @@ crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
 bytes = "1"
-flutter_rust_bridge = "=2.12.0"
+flutter_rust_bridge = "=2.13.0"
 futures = "0.3"
 serde = { version = "1", features = ["derive"] }
 mtp-rs = { git = "https://github.com/vdavid/mtp-rs", rev = "b997daf09b6f4cb73385508cef114ff151306765" }
