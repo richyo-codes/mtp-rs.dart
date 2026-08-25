@@ -6,8 +6,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
-  dart_mtp_rs
-  rust_lib_dart_mtp_rs
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)
