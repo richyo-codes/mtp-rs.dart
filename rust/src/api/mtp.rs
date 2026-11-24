@@ -130,7 +130,7 @@ fn map_speed(speed: Option<mtp_rs::UsbSpeed>) -> Option<u32> {
         Some(mtp_rs::UsbSpeed::High) => Some(480),
         Some(mtp_rs::UsbSpeed::Super) => Some(5_000),
         Some(mtp_rs::UsbSpeed::SuperPlus) => Some(10_000),
-        None => None,
+        _ => None,
     }
 }
 
@@ -197,7 +197,7 @@ fn map_object_info(info: &mtp_rs::ObjectInfo) -> ObjectInfoDto {
     }
 }
 
-fn map_summary(info: mtp_rs::transport::nusb::UsbDeviceInfo) -> DeviceSummary {
+fn map_summary(info: mtp_rs::mtp::MtpDeviceInfo) -> DeviceSummary {
     let speed_mbps = map_speed(info.speed);
     DeviceSummary {
         vendor_id: info.vendor_id,
@@ -220,7 +220,7 @@ fn device_from_registry(handle: u64) -> Result<MtpDevice, String> {
 
 #[flutter_rust_bridge::frb(sync)]
 pub fn list_devices() -> Result<Vec<DeviceSummary>, String> {
-    mtp_rs::transport::nusb::NusbTransport::list_mtp_devices()
+    MtpDevice::list_devices()
         .map(|items| items.into_iter().map(map_summary).collect())
         .map_err(|err| err.to_string())
 }
