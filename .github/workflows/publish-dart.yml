@@ -15,7 +15,7 @@ jobs:
   publish:
     if: >-
       github.server_url == 'https://github.com' &&
-      github.repository == 'richyo-codes/dart-mtp-rs' &&
+      github.repository == 'richyo-codes/mtp-rs.dart' &&
       github.event_name == 'push'
     needs: validate
     runs-on: ubuntu-latest

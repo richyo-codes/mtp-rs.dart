@@ -1,7 +1,7 @@
 name: dart_mtp_rs
 description: Discover USB MTP devices, browse folders and transfer files in Flutter using Rust bindings for mtp-rs.
 version: 0.1.0
-repository: https://github.com/richyo-codes/dart-mtp-rs
+repository: https://github.com/richyo-codes/mtp-rs.dart
 platforms:
   linux:
   macos:

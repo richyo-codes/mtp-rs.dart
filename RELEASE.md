@@ -33,7 +33,7 @@ and SHA-256 digest on pub.dev. Do not push a publishing tag for that version.
 ## Subsequent releases
 
 Configure [pub.dev automated publishing](https://dart.dev/tools/pub/automated-publishing)
-for GitHub repository `richyo-codes/dart-mtp-rs`, pattern `dart-v{{version}}`,
+for GitHub repository `richyo-codes/mtp-rs.dart`, pattern `dart-v{{version}}`,
 and required environment `pub.dev`. Create that protected environment on
 GitHub, restrict deployment to release tags and protect the tag namespace.
 No long-lived pub token is needed.
