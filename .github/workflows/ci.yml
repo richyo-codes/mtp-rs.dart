@@ -42,11 +42,15 @@ jobs:
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib hook test example/lib
       - run: flutter analyze --no-pub
+      - name: Install rustfmt for the pinned Rust toolchain
+        working-directory: rust
+        run: rustup component add rustfmt
+      - name: Check Rust formatting
+        working-directory: rust
+        run: cargo fmt --check
       - name: Test the pinned Rust bridge
         working-directory: rust
-        run: |
-          cargo fmt --check
-          cargo test --locked
+        run: cargo test --locked
       - run: flutter pub publish --dry-run
       - name: Create package archive
         run: flutter pub publish --to-archive="$RUNNER_TEMP/dart_mtp_rs.tar.gz"
