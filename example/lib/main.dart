@@ -7,6 +7,16 @@ import 'package:material_ui/material_ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RustLib.init();
+  if (Platform.environment["DART_MTP_RS_SMOKE"] == "1") {
+    // Exercise the bundled library without probing a real USB device.
+    try {
+      deviceInfo(handle: BigInt.zero);
+    } on String catch (error) {
+      if (error == "unknown device handle 0") exit(0);
+      rethrow;
+    }
+    exit(1);
+  }
   runApp(const MtpExampleApp());
 }
 

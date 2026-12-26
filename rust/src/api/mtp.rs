@@ -530,3 +530,29 @@ pub fn copy_object(
     .map(|object_handle| object_handle.0)
     .map_err(|err| err.to_string())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reject_unknown_handles_without_usb_access() {
+        let mut registry = DeviceRegistry::new();
+        assert_eq!(
+            registry.clone_device(0).err().as_deref(),
+            Some("unknown device handle 0")
+        );
+        assert_eq!(
+            registry.remove_device(0).err().as_deref(),
+            Some("unknown device handle 0")
+        );
+    }
+
+    #[test]
+    fn preserve_device_time_without_inventing_a_timezone() {
+        assert!(map_datetime(None).is_none());
+        let time = map_datetime(DateTime::new(2024, 2, 29, 23, 58, 59)).unwrap();
+        assert_eq!((time.year, time.month, time.day), (2024, 2, 29));
+        assert_eq!((time.hour, time.minute, time.second), (23, 58, 59));
+    }
+}
