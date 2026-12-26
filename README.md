@@ -1,30 +1,46 @@
 # dart_mtp_rs
 
-Discover USB MTP devices, browse storage, and transfer files from Flutter
-desktop apps. This package binds [mtp-rs](https://github.com/vdavid/mtp-rs)
-0.38.1 through Flutter Rust Bridge. The build hook compiles the pinned Rust
-source and bundles the native library with the app. Users do not need
-Homebrew, libmtp, or Rust installed to run the bundled app.
+[![pub.dev](https://img.shields.io/pub/v/dart_mtp_rs.svg)](https://pub.dev/packages/dart_mtp_rs)
+
+A USB Media Transfer Protocol (MTP) client for Flutter on **Linux, macOS,
+and Windows**. Discover connected devices, browse folders, and transfer files.
+
+[API reference](https://pub.dev/documentation/dart_mtp_rs/latest/) ·
+[Example app](https://github.com/richyo-codes/mtp-rs.dart/tree/master/example)
 
 ## Install
 
-Run `flutter pub add dart_mtp_rs` in a Flutter project. Building requires
-Flutter 3.44 or later, Dart 3.12.2 or later, the target desktop toolchain,
-Git, and [rustup](https://rustup.rs/) with Cargo on PATH. The first build
-needs network access for Rust 1.93.1, the target components, and Cargo
-dependencies. Generated Dart and Rust bindings ship in the package.
+```sh
+flutter pub add dart_mtp_rs
+```
+
+To build your app, install Flutter 3.44 or later with Dart 3.12.2 or later,
+the desktop toolchain for your platform, Git, and [rustup](https://rustup.rs/).
+Make sure Cargo is on your PATH.
+
+The first build needs network access to download Rust 1.93.1, target
+components, and Cargo dependencies. The build hook compiles the native
+library and bundles it with your app. Users can run the app without
+installing Rust, Homebrew, or libmtp.
 
 ## Browse a device
 
-Enable file transfer on the device and unlock it if necessary. Pass the
-location ID of a discovery result to open that device. A device may have
-multiple storage areas, each with its own root.
+Connect a device with a USB data cable, unlock it, and enable file transfer.
+Initialize the bridge once at startup. This example lists the files and
+folders at the root of the first storage area on the first device.
 
 ```dart
 import 'package:dart_mtp_rs/dart_mtp_rs.dart';
+import 'package:flutter/foundation.dart';
 
-Future<List<ObjectInfoDto>> listFirstRoot() async {
-  await RustLib.init(); // Initialize once at application startup.
+Future<void> main() async {
+  await RustLib.init();
+  for (final object in listFirstRoot()) {
+    debugPrint(object.filename);
+  }
+}
+
+List<ObjectInfoDto> listFirstRoot() {
   final devices = listDevices();
   if (devices.isEmpty) return [];
 
@@ -52,7 +68,7 @@ a whole file. For large downloads, use `readObjectRange` if the device
 supports partial downloads. Advance the offset by the number of bytes
 returned and stop at EOF.
 
-The [example](example/README.md) demonstrates listing, reading, writing,
+The example app demonstrates listing, reading, writing,
 renaming, moving, copying, and deleting objects. Test writes with expendable
 files. The example requires Flutter 3.47 or later.
 
@@ -72,6 +88,7 @@ are outside this release.
 
 ## Attribution and license
 
-David Veszelovszki created [mtp-rs](https://github.com/vdavid/mtp-rs).
-This package provides the Dart bindings and Flutter native asset integration.
-The bindings are available under MIT or Apache-2.0, at your option.
+This package uses Flutter Rust Bridge to expose
+[mtp-rs](https://github.com/vdavid/mtp-rs) 0.38.1 by David Veszelovszki.
+The Dart bindings and native asset integration are available under
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
