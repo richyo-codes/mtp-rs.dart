@@ -10,33 +10,42 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `DeviceRegistry`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
+/// Lists USB devices recognized as MTP candidates without opening a session.
 List<DeviceSummary> listDevices() =>
     RustLib.instance.api.crateApiMtpListDevices();
 
+/// Opens the first available device. Close the returned handle after use.
 BigInt openFirstDevice() => RustLib.instance.api.crateApiMtpOpenFirstDevice();
 
+/// Opens a device using the location ID from the current discovery results.
 BigInt openDeviceByLocation({required BigInt locationId}) => RustLib
     .instance
     .api
     .crateApiMtpOpenDeviceByLocation(locationId: locationId);
 
+/// Opens a device by its reported serial number.
 BigInt openDeviceBySerial({required String serialNumber}) => RustLib
     .instance
     .api
     .crateApiMtpOpenDeviceBySerial(serialNumber: serialNumber);
 
+/// Closes the MTP session and invalidates its handle.
 void closeDevice({required BigInt handle}) =>
     RustLib.instance.api.crateApiMtpCloseDevice(handle: handle);
 
+/// Returns identity and firmware information for an open device.
 DeviceInfoDto deviceInfo({required BigInt handle}) =>
     RustLib.instance.api.crateApiMtpDeviceInfo(handle: handle);
 
+/// Reports the operations supported by the device.
 CapabilitiesDto capabilities({required BigInt handle}) =>
     RustLib.instance.api.crateApiMtpCapabilities(handle: handle);
 
+/// Lists storage areas such as internal storage and removable cards.
 List<StorageInfoDto> listStorages({required BigInt handle}) =>
     RustLib.instance.api.crateApiMtpListStorages(handle: handle);
 
+/// Lists immediate children. Omit the parent handle for the storage root.
 List<ObjectInfoDto> listObjects({
   required BigInt handle,
   required BigInt storageId,
@@ -47,6 +56,7 @@ List<ObjectInfoDto> listObjects({
   parentHandle: parentHandle,
 );
 
+/// Reads metadata for a single file or folder by its object handle.
 ObjectInfoDto objectInfo({
   required BigInt handle,
   required BigInt storageId,
@@ -57,6 +67,7 @@ ObjectInfoDto objectInfo({
   objectHandle: objectHandle,
 );
 
+/// Reads an entire file into memory. For large files, prefer ranged reads.
 Uint8List downloadObject({
   required BigInt handle,
   required BigInt storageId,
@@ -67,6 +78,7 @@ Uint8List downloadObject({
   objectHandle: objectHandle,
 );
 
+/// Reads up to the requested number of bytes starting at a byte offset.
 Uint8List readObjectRange({
   required BigInt handle,
   required BigInt storageId,
@@ -81,6 +93,7 @@ Uint8List readObjectRange({
   length: length,
 );
 
+/// Downloads the thumbnail provided by the device, if available.
 Uint8List downloadThumbnail({
   required BigInt handle,
   required BigInt storageId,
@@ -91,6 +104,7 @@ Uint8List downloadThumbnail({
   objectHandle: objectHandle,
 );
 
+/// Uploads an in-memory file and returns its new object handle.
 BigInt uploadObject({
   required BigInt handle,
   required BigInt storageId,
@@ -107,6 +121,7 @@ BigInt uploadObject({
   formatCode: formatCode,
 );
 
+/// Creates a folder under the given parent or at the storage root.
 BigInt createFolder({
   required BigInt handle,
   required BigInt storageId,
@@ -119,6 +134,7 @@ BigInt createFolder({
   name: name,
 );
 
+/// Deletes an object on the device. This operation can permanently remove data.
 void deleteObject({
   required BigInt handle,
   required BigInt storageId,
@@ -129,6 +145,7 @@ void deleteObject({
   objectHandle: objectHandle,
 );
 
+/// Changes the name of an existing file or folder.
 void renameObject({
   required BigInt handle,
   required BigInt storageId,
@@ -141,6 +158,7 @@ void renameObject({
   newName: newName,
 );
 
+/// Moves an object to another folder, optionally on another storage area.
 void moveObject({
   required BigInt handle,
   required BigInt storageId,
@@ -155,6 +173,7 @@ void moveObject({
   newStorageId: newStorageId,
 );
 
+/// Copies an object and returns the handle of the new copy.
 BigInt copyObject({
   required BigInt handle,
   required BigInt storageId,
@@ -169,15 +188,33 @@ BigInt copyObject({
   newStorageId: newStorageId,
 );
 
+/// Operations advertised by the current MTP device.
 class CapabilitiesDto {
+  /// Whether the device accepts file uploads.
   final bool canUpload;
+
+  /// Whether the device supports deleting objects.
   final bool canDelete;
+
+  /// Whether the device supports renaming objects.
   final bool canRename;
+
+  /// Whether the device supports moving objects.
   final bool canMove;
+
+  /// Whether the device can copy an object internally.
   final bool canCopy;
+
+  /// Whether the device can create folders.
   final bool canCreateFolder;
+
+  /// Whether the device supports reading a range within a file.
   final bool supportsPartialDownload;
+
+  /// Whether the device can return object thumbnails.
   final bool supportsThumbnails;
+
+  /// Whether the device supports MTP events.
   final bool supportsEvents;
 
   const CapabilitiesDto({
@@ -220,12 +257,24 @@ class CapabilitiesDto {
           supportsEvents == other.supportsEvents;
 }
 
+/// Date and time reported by the device, without a time zone.
 class DateTimeDto {
+  /// Calendar year reported by the device.
   final int year;
+
+  /// Calendar month, from 1 to 12.
   final int month;
+
+  /// Day of the month, starting at 1.
   final int day;
+
+  /// Hour on a 24-hour clock.
   final int hour;
+
+  /// Minute within the hour.
   final int minute;
+
+  /// Second within the minute.
   final int second;
 
   const DateTimeDto({
@@ -259,10 +308,18 @@ class DateTimeDto {
           second == other.second;
 }
 
+/// Identity and firmware details reported by an open device.
 class DeviceInfoDto {
+  /// Manufacturer reported by the device.
   final String manufacturer;
+
+  /// Device model reported over MTP.
   final String model;
+
+  /// Serial number reported by the device.
   final String serialNumber;
+
+  /// Version string reported by the device firmware.
   final String deviceVersion;
 
   const DeviceInfoDto({
@@ -290,14 +347,30 @@ class DeviceInfoDto {
           deviceVersion == other.deviceVersion;
 }
 
+/// A discovery result. Open the device by location or serial number.
 class DeviceSummary {
+  /// USB vendor identifier.
   final int vendorId;
+
+  /// USB product identifier.
   final int productId;
+
+  /// Manufacturer reported by the device.
   final String? manufacturer;
+
+  /// Product name from the USB descriptor, when available.
   final String? product;
+
+  /// Serial number reported by the device.
   final String? serialNumber;
+
+  /// Location token for opening this attachment. Rediscover after reconnecting.
   final BigInt locationId;
+
+  /// Negotiated USB link speed in megabits per second, when known.
   final int? speedMbps;
+
+  /// How the discovery backend identified this MTP candidate.
   final String matchReason;
 
   const DeviceSummary({
@@ -337,17 +410,39 @@ class DeviceSummary {
           matchReason == other.matchReason;
 }
 
+/// Metadata for a file or directory on one storage area.
 class ObjectInfoDto {
+  /// Opaque identifier for this object within the open device.
   final BigInt handle;
+
+  /// Identifier of the storage containing this object.
   final BigInt storageId;
+
+  /// Parent folder handle or the device root marker for top-level objects.
   final BigInt parent;
+
+  /// File or folder name without a parent path.
   final String filename;
+
+  /// File size in bytes, or zero for folders.
   final BigInt size;
+
+  /// Numeric MTP object format code.
   final int formatCode;
+
+  /// Creation time if the device supplied a valid value.
   final DateTimeDto? created;
+
+  /// Last modification time if the device supplied a valid value.
   final DateTimeDto? modified;
+
+  /// Reported image width in pixels.
   final int imageWidth;
+
+  /// Reported image height in pixels.
   final int imageHeight;
+
+  /// Whether this object can contain child objects.
   final bool isFolder;
 
   const ObjectInfoDto({
@@ -396,14 +491,30 @@ class ObjectInfoDto {
           isFolder == other.isFolder;
 }
 
+/// Capacity, access and filesystem information for one storage area.
 class StorageInfoDto {
+  /// Storage ID to use for object operations on this volume.
   final BigInt id;
+
+  /// Human-readable description of the storage area.
   final String description;
+
+  /// Volume label supplied by the device.
   final String volumeIdentifier;
+
+  /// Capacity in bytes reported by the device.
   final BigInt totalCapacity;
+
+  /// Available bytes reported by the device.
   final BigInt freeSpace;
+
+  /// Whether the device reports that this storage accepts writes.
   final bool isWritable;
+
+  /// Upstream storage type, such as fixed or removable memory.
   final String storageType;
+
+  /// Filesystem type reported for this volume.
   final String filesystemType;
 
   const StorageInfoDto({
