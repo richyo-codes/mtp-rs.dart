@@ -1,23 +1,14 @@
-# dart_mtp_rs_example
+# MTP desktop browser
 
-Demonstrates how to use the dart_mtp_rs plugin.
+Install Flutter 3.47 or newer, rustup, Git, and the desktop toolchain.
+Run `flutter pub get` here, then `flutter run -d macos`, `flutter run -d linux`,
+or `flutter run -d windows` on the matching host.
 
-## Getting Started
+Connect an unlocked MTP device with a USB data cable. Select a device and
+storage, browse nested folders, and compare a downloaded test file with its
+original. Use small files because the example buffers transfers in memory.
+Only try rename, move, or delete with disposable data.
 
-This example is a desktop-oriented MTP file browser and transfer app. It can
-enumerate connected devices, storages, folders, and files, and exercise upload,
-download, create-folder, rename, copy, move, and delete operations.
-
-Upload and download paths are entered as local filesystem paths. Downloads are
-buffered in memory by the current bridge API, so use small test files until the
-streaming transfer API is added.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The macOS runner enables sandbox USB access. For manual transfers, use local
+paths the app can access inside its sandbox. If opening fails, check whether
+another application owns the device. Disconnect and reconnect before retrying.

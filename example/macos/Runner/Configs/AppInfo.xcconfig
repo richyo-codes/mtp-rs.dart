@@ -11,4 +11,4 @@ PRODUCT_NAME = dart_mtp_rs_example
 PRODUCT_BUNDLE_IDENTIFIER = com.ry.dartMtpRsExample
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.ry. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Richard Young. All rights reserved.
