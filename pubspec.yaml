@@ -1,18 +1,26 @@
 name: dart_mtp_rs
-description: "Flutter/Dart bridge for mtp-rs"
-version: 0.0.1
-publish_to: 'none'
-homepage:
+description: Discover USB MTP devices, browse folders and transfer files in Flutter using Rust bindings for mtp-rs.
+version: 0.1.0
+repository: https://github.com/richyo-codes/dart-mtp-rs
+platforms:
+  linux:
+  macos:
+  windows:
+topics:
+  - usb
+  - mtp
+  - file-transfer
 
 environment:
   sdk: ^3.12.2
-  flutter: '>=3.3.0'
+  flutter: '>=3.44.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  flutter_rust_bridge: 2.13.0
-  flutter_rust_bridge_hooks: 2.13.0
+  # RustLib.init checks the exact generated runtime version.
+  flutter_rust_bridge: ">=2.13.0 <2.13.1-0"
+  flutter_rust_bridge_hooks: ^2.13.0
 
 dev_dependencies:
   flutter_test:
