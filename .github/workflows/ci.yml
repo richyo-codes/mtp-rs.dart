@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      archive:
+        description: Tested package archive artifact
+        value: ${{ jobs.package.outputs.archive }}
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      archive: ${{ steps.metadata.outputs.archive }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check release metadata
+        id: metadata
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version: //p' pubspec.yaml)
+          test -n "$version"
+          grep -Fxq "## $version" CHANGELOG.md
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "dart-v$version" ]]; then
+            echo "Expected dart-v$version, got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          echo "archive=dart_mtp_rs-$version-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib hook test example/lib
+      - run: flutter analyze --no-pub
+      - name: Test the pinned Rust bridge
+        working-directory: rust
+        run: |
+          cargo fmt --check
+          cargo test --locked
+      - run: flutter pub publish --dry-run
+      - name: Create package archive
+        run: flutter pub publish --to-archive="$RUNNER_TEMP/dart_mtp_rs.tar.gz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.metadata.outputs.archive }}
+          path: ${{ runner.temp }}/dart_mtp_rs.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  desktop:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux
+          - os: macos-15
+            target: macos
+          - os: windows-2022
+            target: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.package.outputs.archive }}
+      - name: Extract the published file set
+        run: tar -xzf dart_mtp_rs.tar.gz
+      - name: Install Linux build and display dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev xvfb xauth
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Exercise the package test against the native asset
+        if: runner.os == 'Linux'
+        run: flutter test
+      - name: Build the example as a consumer of the archive
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build ${{ matrix.target }} --release --no-pub
+      - name: Load the bundled bridge without a USB device
+        timeout-minutes: 3
+        working-directory: example
+        env:
+          DART_MTP_RS_SMOKE: '1'
+        run: |
+          case "$RUNNER_OS" in
+            Linux) xvfb-run -a build/linux/x64/release/bundle/dart_mtp_rs_example ;;
+            macOS) build/macos/Build/Products/Release/dart_mtp_rs_example.app/Contents/MacOS/dart_mtp_rs_example ;;
+            Windows) build/windows/x64/runner/Release/dart_mtp_rs_example.exe ;;
+            *) exit 1 ;;
+          esac
